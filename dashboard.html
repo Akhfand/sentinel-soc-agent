@@ -95,9 +95,33 @@
             });
             hasil.blocked.forEach(item => {
                 const li = document.createElement("li");
-                li.textContent = `${item.ip} (${item.alasan})`;
+                li.style.display = "flex";
+                li.style.justifyContent = "space-between";
+                li.style.alignItems = "center";
+                
+                const teks = document.createElement("span");
+                teks.textContent = `${item.ip} (${item.alasan})`;
+
+                const btn = document.createElement("button");
+                btn.textContent = "Unblock";
+                btn.style.background = "#da3633"; 
+                btn.style.padding = "4px 10px";
+                btn.onclick = () => unblockIP(item.ip);
+                li.appendChild(teks);
+                li.appendChild(btn)
                 ulBlokir.appendChild(li);
-            })
+            });
+        }
+
+        async function unblockIP(ipTarget) {
+            const res = await fetch("/api/unblock",{
+                method: "POST",
+                headers: {"Content-Type": "application/json", "X-API-Key": "SENTINEL-SOC-2026"},
+                body: JSON.stringify({ip: ipTarget})
+            });
+            const balasan = await res.json();
+            document.getElementById("ai-kesimpulan").textContent = balasan.pesan;
+            muatDashboard()
         }
 
         document.getElementById("form-log").onsubmit = async function(e){

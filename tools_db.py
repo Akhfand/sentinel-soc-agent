@@ -59,6 +59,19 @@ def simpan_insiden(judul, tingkat, rekomendasi):
     db.commit()
     return json.dumps({"status": "saved", "pesan": "Laporan triase AI tersimpan!"})
 
+# Validasi IP & hapus dari tabel blocked_ips
+def unblock_ip(ip_address):
+    ip_bersih = str(ip_address).strip()
+    try:
+        ipaddress.ip_address(ip_bersih)
+    except ValueError:
+        return json.dumps({"status": "error", "pesan": "Format IP tidak valid!"})
+
+    cursor.execute("DELETE FROM blocked_ips WHERE ip = ?", (ip_bersih,))
+    db.commit
+    return json.dumps({"status": "unblocked", "ip": ip_bersih, "pesan": "Blokir IP berhasil dibuka!"})
+
+
 if __name__ == "__main__":
     print("1. Tes cek IP awal:", cek_status_ip("10.0.0.99"))
     print("2. Tes blokir IP:", blokir_ip("10.0.0.99", "Percobaan SQL Injecton berulang"))
