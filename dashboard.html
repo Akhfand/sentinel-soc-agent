@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentinel-SOC | Autonomus AI Security Agent</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #0d1117;
+            color: #e6edf3;
+            max-width: 850px;
+            margin: 25px auto;
+            padding: 15px;
+        }
+        .card {
+            background: #161b22;
+            border: 1px solid #30363d;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+        .grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+        }
+        input {
+            width: 72%;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #30363d;
+            background: #0d1117;
+            color: #fff;
+        }
+        button {
+            padding: 10px 16px;
+            border-radius: 6px;
+            border: none;
+            background: #238636;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #2ea043;
+        }
+        .verdict {
+            margin-top: 12px;
+            padding: 10px;
+            background: #1f242c;
+            border-left: 4px solid #58a6ff;
+            border-radius: 4px;
+        }
+        li {
+            padding: 8px 0;
+            border-bottom: 1px solid #21262d;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>Sentinel-SOC: Autonomus AI Security Triage Agent</h2>
+        <form id="form-log">
+            <input type="text" id="log-input" placeholder="Tempel log serangan mentah di sini...." required>
+            <button type="submit">Analisis dengan AI</button>
+        </form>
+        <div class="verdict" id="ai-kesimpulan">Menunggu input log keamanan....</div>
+    </div>
+
+    <div class="grid">
+        <div class="card">
+            <h3>Laporan Triase AI (triage_logs)</h3>
+            <ul id="daftar-insiden"></ul>
+        </div>
+        <div class="card">
+            <h3>Daftar IP Diblokir (blocked_ips)</h3>
+            <ul id="daftar-blokir"></ul>
+        </div>
+    </div>
+
+    <script>
+        async function muatDashboard() {
+            const res = await fetch("/api/dashboard");
+            const hasil = await res.json();
+
+            const ulInsiden = document.getElementById("daftar-insiden");
+            const ulBlokir = document.getElementById("daftar-blokir");
+            ulInsiden.innerHTML = "";
+            ulBlokir.innerHTML = "";
+
+            hasil.logs.forEach(item => {
+                const li = document.createElement("li");
+                li.textContent = `[#${item.id}] [#${item.tingkat}] [#${item.judul}] -> ${item.rekomendasi}`;
+                ulInsiden.appendChild(li)
+            });
+            hasil.blocked.forEach(item => {
+                const li = document.createElement("li");
+                li.textContent = `${item.ip} (${item.alasan})`;
+                ulBlokir.appendChild(li);
+            })
+        }
+
+        document.getElementById("form-log").onsubmit = async function(e){
+            e.preventDefault();
+            const logTeks = document.getElementById("log-input").value;
+            const kotakStatus = document.getElementById("ai-kesimpulan");
+            kotakStatus.textContent = "AI Agent sedang menganalisis log & mengeksekusi tools...";
+
+            const res = await fetch("/api/analyze", {
+                method: "POST",
+                headers: {"Content-Type": "application/json", "X-API-Key": "SENTINEL-SOC-2026"},
+                body: JSON.stringify({log_mentah: logTeks})
+            });
+            const balasan = await res.json();
+            if (res.status === 200){
+                kotakStatus.textContent = balasan.kesimpulan;
+                document.getElementById("log-input").value = "";
+                muatDashboard()
+            }
+            else {
+                kotakStatus.textContent = balasan.pesan;
+            }
+        }
+        muatDashboard();
+    </script>
+</body>
+</html>
